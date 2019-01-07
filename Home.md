@@ -1,6 +1,6 @@
 Welcome to the OceanShare-iOS wiki!
 
-### Summary
+### Tutorials
 * [Pods](https://github.com/OceanShare/OceanShare-iOS/wiki/Pods)
 * [Firebase](https://github.com/OceanShare/OceanShare-iOS/wiki/Firebase)
 * [Facebook](https://github.com/OceanShare/OceanShare-iOS/wiki/Facebook)
