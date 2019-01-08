@@ -18,8 +18,6 @@ extension UIView {
 
 When you select a UIView, or any control derived from UIView, a new cornerRadius property will show up in Interface Builder.
 
-/Users/josephpereniguez/Desktop/Attributes_Inspector_cornerRadius.png
-
 This inspectable attribute can be applied to other properties of UIView that are missing from Interface Builder.
 For example: add a borderColor property. Since the @IBInspectable attribute builds upon the mechanism for user-defined runtime attributes, we are still limited to the types that can be set by Xcode’s Interface Builder. We have to perform some trickery if the types do not line up exactly with the property we want to set.
 For instance, a view’s borderColor is of type CGColor, but Xcode can only set a color using the type UIColor. A simple conversion on the getter and setter will solve the problem.
@@ -136,8 +134,6 @@ extension UIView {
 
 This will add the following controls to Interface Builder whenever a UIView (or any class inherited from UIView) is selected. Since UIButton, UILabel, and many other controls are inherited from UIView, they all get these new properties.
 
-/Users/josephpereniguez/Desktop/Attributes_Inspector_all.png
-
 ## IBDesignable
 
 If you try to modify your @IBInspectable properties, you will notice that Interface Builder will not show any of your changes in real time. When you build and run your project, then your border or shadow will show up on your control. We can fix this by using another attribute called @IBDesignable. This attribute tells Xcode that it can render the control directly in Interface Builder.
@@ -160,9 +156,5 @@ class DesignableLabel: UILabel {
 ```
 
 The next step is to change the class of any UIView, UIButton, or UILabel to our designable variants.
-
-/Users/josephpereniguez/Desktop/setting_custom_class.png
-
 Now we can see changes take effect immediately in Interface Builder.
 
-/Users/josephpereniguez/Desktop/IBDesignable.gif
