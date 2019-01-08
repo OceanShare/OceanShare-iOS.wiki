@@ -1,90 +1,168 @@
-## Drawing the Gradient
+## IBInspectable
 
-Drawing a gradient on a button is pretty easy. Once you create a CAGradientLayer class, you can add it as a sublayer to the button’s CALayer. It does all of the hard work. All we need to do is provide it with the information it needs.
-
-A gradient consists of an array of colors and locations for the placement of each color. Locations are specified in percentages, so an x position of 0 is all the way to the left, and the middle of the button is 0.5.
-
-A simple gradient for a button consists of two colors that go from the top of the button to the bottom. This is the default location for a CAGradientLayer, so we do not have to specify the location in most situations.
+Adding an @IBInspectable attribute to a property in a class will expose that property to the Attributes Inspector tab of Xcode. Now you have a convenient way of modifying that property without having to type it manually in the user-defined runtime attributes section. This solves the problem of having to remember the name and type of the property that you want to modify.
 
 ```
-let gradientLayer = CAGradientLayer()
-gradientLayer.frame = yourButton.bounds
-gradientLayer.colors = [topGradientColor.cgColor, bottomGradientColor.cgColor]
-yourButton.layer.insertSublayer(gradientLayer, at: 0)
-```
-
-If you don’t specify a location, this is what is used as a default.
-
-```
-gradientLayer.startPoint = CGPoint(x: 0.5, y: 0.0)
-gradientLayer.endPoint = CGPoint(x: 0.5, y: 1.0)
-gradientLayer.locations = [0.0, 1.0]
-```
-
-## Viewing our Gradient Button in Interface Builder
-
-Now that we know how to draw a button, I want to be able to create a button with a gradient within an Xcode storyboard. If you are new to @IBDesignable and @IBInspectable, please see my blog post on Adding a Border, Corner Radius, and Shadow to a UIView with Interface Builder. In this post, I will be using my UIView+extensions file to create a rounded gradient button.
-
-Remember a CAGradientLayer requires an array of colors and locations. If the default location is good enough for your gradient button, then all we need to do is specify the colors. I will add two inspectable properties to our button with a top and bottom color. When both colors are set, I will add the gradient layer to the button. If either color is missing, then I can remove the gradient layer from the button, returning it to a normal button.
-
-```
-@IBDesignable
-class GradientButton: UIButton {
-    let gradientLayer = CAGradientLayer()
-    
+extension UIView {
     @IBInspectable
-    var topGradientColor: UIColor? {
-        didSet {
-            setGradient(topGradientColor: topGradientColor, bottomGradientColor: bottomGradientColor)
+    var cornerRadius: CGFloat {
+        get {
+            return layer.cornerRadius
         }
-    }
-    
-    @IBInspectable
-    var bottomGradientColor: UIColor? {
-        didSet {
-            setGradient(topGradientColor: topGradientColor, bottomGradientColor: bottomGradientColor)
-        }
-    }
-    
-    private func setGradient(topGradientColor: UIColor?, bottomGradientColor: UIColor?) {
-        if let topGradientColor = topGradientColor, let bottomGradientColor = bottomGradientColor {
-            gradientLayer.frame = bounds
-            gradientLayer.colors = [topGradientColor.cgColor, bottomGradientColor.cgColor]
-            gradientLayer.borderColor = layer.borderColor
-            gradientLayer.borderWidth = layer.borderWidth
-            gradientLayer.cornerRadius = layer.cornerRadius
-            layer.insertSublayer(gradientLayer, at: 0)
-        } else {
-            gradientLayer.removeFromSuperlayer()
+        set {
+            layer.cornerRadius = newValue
         }
     }
 }
 ```
 
-Once you add this code to your project, add a button to your storyboard scene and change the class name to GradientButton.
+When you select a UIView, or any control derived from UIView, a new cornerRadius property will show up in Interface Builder.
 
-/Users/josephpereniguez/Desktop/gradientbutton-class.png
+/Users/josephpereniguez/Desktop/Attributes_Inspector_cornerRadius.png
 
-Next, you can see the two color properties that now appear in the attribute inspector for our button.
+This inspectable attribute can be applied to other properties of UIView that are missing from Interface Builder.
+For example: add a borderColor property. Since the @IBInspectable attribute builds upon the mechanism for user-defined runtime attributes, we are still limited to the types that can be set by Xcode’s Interface Builder. We have to perform some trickery if the types do not line up exactly with the property we want to set.
+For instance, a view’s borderColor is of type CGColor, but Xcode can only set a color using the type UIColor. A simple conversion on the getter and setter will solve the problem.
 
-/Users/josephpereniguez/Desktop/gradientbutton-colors.png
+```
+@IBInspectable
+var borderColor: UIColor? {
+    get {
+        if let color = layer.borderColor {
+            return UIColor(cgColor: color)
+        }
+        return nil
+    }
+    set {
+        if let color = newValue {
+            layer.borderColor = color.cgColor
+        } else {
+            layer.borderColor = nil
+        }
+    }
+}
+```
 
-Once you change the colors, you should see your gradient button in the storyboard. Xcode can be finicky when showing any @IBDesignable object in Interface Builder, but it will display correctly at runtime.
+Let’s take a look at the complete extension to UIView that will set a border, cornerRadius, and shadow.
 
-/Users/josephpereniguez/Desktop/gradientbutton-square.png
+```
+extension UIView {
+    
+    @IBInspectable
+    var cornerRadius: CGFloat {
+        get {
+            return layer.cornerRadius
+        }
+        set {
+            layer.cornerRadius = newValue
+        }
+    }
 
-I have added a little padding around the text of the button by using a content inset. I added more padding to the left and right of the button than the top and bottom to make it look how I want it.
+    @IBInspectable
+    var borderWidth: CGFloat {
+        get {
+            return layer.borderWidth
+        }
+        set {
+            layer.borderWidth = newValue
+        }
+    }
+    
+    @IBInspectable
+    var borderColor: UIColor? {
+        get {
+            if let color = layer.borderColor {
+                return UIColor(cgColor: color)
+            }
+            return nil
+        }
+        set {
+            if let color = newValue {
+                layer.borderColor = color.cgColor
+            } else {
+                layer.borderColor = nil
+            }
+        }
+    }
+    
+    @IBInspectable
+    var shadowRadius: CGFloat {
+        get {
+            return layer.shadowRadius
+        }
+        set {
+            layer.shadowRadius = newValue
+        }
+    }
+    
+    @IBInspectable
+    var shadowOpacity: Float {
+        get {
+            return layer.shadowOpacity
+        }
+        set {
+            layer.shadowOpacity = newValue
+        }
+    }
+    
+    @IBInspectable
+    var shadowOffset: CGSize {
+        get {
+            return layer.shadowOffset
+        }
+        set {
+            layer.shadowOffset = newValue
+        }
+    }
+    
+    @IBInspectable
+    var shadowColor: UIColor? {
+        get {
+            if let color = layer.shadowColor {
+                return UIColor(cgColor: color)
+            }
+            return nil
+        }
+        set {
+            if let color = newValue {
+                layer.shadowColor = color.cgColor
+            } else {
+                layer.shadowColor = nil
+            }
+        }
+    }
+}
+```
 
-/Users/josephpereniguez/Desktop/gradientbutton-insets.png
+This will add the following controls to Interface Builder whenever a UIView (or any class inherited from UIView) is selected. Since UIButton, UILabel, and many other controls are inherited from UIView, they all get these new properties.
 
-### Rounded Gradient Button
+/Users/josephpereniguez/Desktop/Attributes_Inspector_all.png
 
-You may have noticed that the code above copies the main layer’s values for border color, width, and corner radius to our gradient layer. This will enable you to create a gradient button with rounded corners and a border.
+## IBDesignable
 
-As I mentioned, I am using my extension for UIView to add a border color, width, and corner radius. When I add those extensions, I see more properties for my button.
+If you try to modify your @IBInspectable properties, you will notice that Interface Builder will not show any of your changes in real time. When you build and run your project, then your border or shadow will show up on your control. We can fix this by using another attribute called @IBDesignable. This attribute tells Xcode that it can render the control directly in Interface Builder.
+The @IBDesignable attribute has to be placed on a class, not a property. Just adding it to our UIView extension will not work.
+That means we have to override UIView, UIButton, and UILabel and add this attribute in order to see changes in real time. Luckily, because of inheritance, we don’t have to repeat all of the @IBInspectable properties on each custom control. The extension we wrote for UIView will also extend our custom controls.
+Therefore, our custom controls can be incredibly simple. In fact, they don’t need to contain any code other than the designable attribute.
 
-/Users/josephpereniguez/Desktop/gradientbutton-corner-radius.png
+```
+@IBDesignable
+class DesignableView: UIView {
+}
 
-Since I copied the border and corner radius values from the button to the gradient layer, our button is now complete.
+@IBDesignable
+class DesignableButton: UIButton {
+}
 
-/Users/josephpereniguez/Desktop/gradientbutton-final.png
+@IBDesignable
+class DesignableLabel: UILabel {
+}
+```
+
+The next step is to change the class of any UIView, UIButton, or UILabel to our designable variants.
+
+/Users/josephpereniguez/Desktop/setting_custom_class.png
+
+Now we can see changes take effect immediately in Interface Builder.
+
+/Users/josephpereniguez/Desktop/IBDesignable.gif
